@@ -1,16 +1,641 @@
-import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const $=id=>document.getElementById(id);const data=[
-['1941–1942 初','風暴之前','戰時河南農村依靠農業維生，戰爭與資源動員已使生活承受壓力。','戰爭如何改變農家的日常？',['尚有收成','承壓','尚可維持']],
-['1942 年','土地失去生機','乾旱與部分地區的蝗災使收成銳減，農家失去糧食與收入來源。','自然災害為何不一定必然造成饑荒？',['嚴重受損','加劇','惡化']],
-['1942 年下半年','消失的糧食','糧價上升、戰時徵糧與運輸困難，使部分家庭即使身處農村也難以取得糧食。','糧食存在與人人能取得糧食有何不同？',['不足','嚴重','困難']],
-['1942 冬–1943','離家的道路','許多災民離開家鄉，部分沿鐵路或道路向陝西等地尋求生存機會。','離開家鄉需要付出哪些代價？',['不足','嚴重','遷徙']],
-['1943 年','被世界看見','包括白修德在內的記者報導災情，使饑荒受到更多關注；救濟仍面臨戰時限制。','新聞報導如何影響公共決策？',['短缺','持續','救濟不均']],
-['歷史反思','歷史的回聲','理解饑荒不是為了重演苦難，而是思考制度責任、生命尊嚴與人道援助。','今天我們如何保障每個人的基本生存權？',['反思','反思','反思']]];
-let idx=0, timer=null, audio=null, gain=null, answers={};try{answers=JSON.parse(localStorage.getItem('henan1942')||'{}')}catch{};
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.1,200), renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;$('view').append(renderer.domElement);$('loading').remove();const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.05;controls.minDistance=5;controls.maxDistance=65;function reset(){camera.position.set(22,17,25);controls.target.set(0,1,0);controls.update()}reset();scene.add(new T.HemisphereLight(0xffe8bf,0x51483b,2));const sun=new T.DirectionalLight(0xffd7a2,3);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});scene.add(sun);let world=new T.Group();scene.add(world);let targets=[], movers=[];const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.88});function mesh(g,c,x,y,z,parent=world){let m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);const cyl=(a,b,h,c,x,y,z,p)=>mesh(new T.CylinderGeometry(a,b,h,12),c,x,y,z,p);function tag(o,name,desc,action){o.userData={name,desc,action};targets.push(o);let b=document.createElement('button');b.textContent=name;b.onclick=()=>interact(o);$('objects').append(b)}function interact(o){$('info').textContent=o.userData.name+'｜'+o.userData.desc;o.userData.action?.()}
-function house(x,z){let g=new T.Group();world.add(g);g.position.set(x,0,z);box(5,2.7,3.6,0x9b7651,0,1.35,0,g);let roof=mesh(new T.CylinderGeometry(2.8,2.8,5.5,3),0x54483a,0,3.1,0,g);roof.rotation.z=Math.PI/2;roof.rotation.y=Math.PI/2;box(.9,1.8,.1,0x42372a,0,.9,1.84,g);box(.7,.65,.12,0x342c24,1.5,1.6,1.84,g);return g}
-function person(x,z,c,name,desc){let g=new T.Group();world.add(g);g.position.set(x,0,z);cyl(.25,.36,.85,c,0,1.05,0,g);mesh(new T.SphereGeometry(.23,16,12),0xb68c69,0,1.72,0,g);let legs=[];for(let s of [-1,1]){legs.push(box(.18,.65,.2,0x4d463d,s*.16,.35,0,g));let a=box(.15,.65,.17,c,s*.38,1.05,0,g);a.rotation.z=s*.2}let walking=false,base=x; movers.push(t=>{if(walking){g.position.x=base+Math.sin(t*.65)*2;legs.forEach((l,i)=>l.rotation.x=Math.sin(t*5+i*Math.PI)*.5)}});tag(g,name,desc,()=>walking=!walking);return g}
-function build(){world.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});scene.remove(world);world=new T.Group();scene.add(world);targets=[];movers=[];$('objects').replaceChildren();scene.background=new T.Color(idx===3?0x8b9395:0xb6a58a);scene.fog=new T.Fog(scene.background,35,85);box(65,.3,65,idx===0||idx===5?0x887d45:0x9b7953,0,-.2,0);box(7,.04,60,0xb49b78,0,0,0);for(let i=0;i<3;i++)house(-9+i*8,-8);for(let i=0;i<150;i++){let x=5+(i%15)*.55,z=-2+Math.floor(i/15)*.8;let h=idx===1?.22:.65;let stalk=cyl(.025,.04,h,idx===0||idx===5?0xc4a14a:0x75613e,x,h/2,z);if(idx===1)stalk.rotation.z=.6;else mesh(new T.SphereGeometry(.07,6,5),0xc9a85a,x,h,z)}if(idx===1){for(let i=0;i<55;i++){let a=i*2.4,x=5+(i%12)*.65,z=-2+Math.floor(i/12)*1.5;let crack=box(.8,.018,.035,0x4d3a2b,x,.03,z);crack.rotation.y=a}}let grain=new T.Group();world.add(grain);grain.position.set(-6,0,2);for(let i=0;i<(idx===0?9:3);i++)mesh(new T.SphereGeometry(.48,12,8),0xb7a17a,(i%3)*.85,.45+Math.floor(i/3)*.65,0,grain).scale.set(1,1.25,.8);tag(grain,'糧袋','糧食產量、價格與分配共同影響取得糧食的能力。',()=>grain.rotation.y+=.35);let well=cyl(.75,.75,.65,0x716d60,-7,.32,6);let water=cyl(.57,.57,.03,0x536c70,-7,.67,6);tag(well,'水井','乾旱影響灌溉與生活用水。',()=>water.visible=!water.visible);let cart=new T.Group();world.add(cart);cart.position.set(0,0,5);box(2.5,.35,1.5,0x725337,0,.8,0,cart);let wheels=[];for(let s of [-1,1]){let w=mesh(new T.TorusGeometry(.55,.09,8,18),0x493b2d,0,.55,s*.8,cart);wheels.push(w);for(let j=0;j<4;j++){let a=box(1,.055,.055,0x493b2d,0,0,0,w);a.rotation.z=j*Math.PI/4}}let moving=false;movers.push(t=>{if(moving){cart.position.x=Math.sin(t*.5)*3;wheels.forEach(w=>w.rotation.z=t*2)}});tag(cart,'手推車','家庭遷徙時只能攜帶有限物資。',()=>moving=!moving);person(-3,2,0x6e6752,'農民（虛構）','我的收成減少了，還要考慮家人的口糧。點選切換行走。');person(3,4,0x777e78,idx===4?'記者（虛構）':'村民（虛構）',idx===4?'我需要查證災情，讓更多人理解發生了什麼。':'留下或離開，都有難以預料的風險。');if(idx===3){for(let i=0;i<5;i++)person(-2+i,10+i,0x786b59,'遷徙者 '+(i+1),'這是遷徙情境重建，不代表特定歷史人物。');for(let s of [-1,1])box(.12,.12,28,0x555555,13+s*.7,.12,0);for(let i=0;i<24;i++)box(2,.1,.2,0x594537,13,.06,i-12)}if(idx===4){let desk=box(2,.8,1.2,0x765439,-3,.5,-2);let paper=box(.7,.03,.5,0xe6d8b8,-3,.92,-2);tag(desk,'記者書桌','1943 年的新聞報導使災情獲得更多關注。',()=>paper.rotation.y+=.4)}if(idx===5){let stone=box(2,2,.7,0x777b70,0,1,-3);tag(stone,'紀念碑（象徵）','生命尊嚴不應取決於身分、財富或地位。')} }
-function show(n){idx=(n+6)%6;let d=data[idx];$('date').textContent=d[0];$('heading').textContent=d[1];$('story').textContent=d[2];$('question').textContent=d[3];$('progress').value=idx;$('answer').value=answers[idx]||'';$('meters').replaceChildren();d[4].forEach((v,i)=>{let p=document.createElement('p');p.textContent=['農業狀況','生存壓力','生活處境'][i]+'：'+v;$('meters').append(p)});$('info').textContent='點選人物或物件探索。';[...$('timeline').children].forEach((b,i)=>b.classList.toggle('active',i===idx));$('route').style.opacity=idx===3?1:.15;build();reset()}
-data.forEach((d,i)=>{let b=document.createElement('button');b.textContent=(i+1)+' '+d[1];b.onclick=()=>show(i);$('timeline').append(b)});$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1);$('reset').onclick=reset;$('progress').oninput=e=>show(+e.target.value);$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ 自動播放'}else{if(idx===5)show(0);timer=setInterval(()=>{if(idx===5){clearInterval(timer);timer=null;$('play').textContent='▶ 自動播放'}else show(idx+1)},18000);$('play').textContent='Ⅱ 暫停'}};$('answer').oninput=e=>{answers[idx]=e.target.value;try{localStorage.setItem('henan1942',JSON.stringify(answers))}catch{}};$('export').onclick=()=>{let a=document.createElement('a');let u=URL.createObjectURL(new Blob([data.map((d,i)=>d[1]+'\n'+d[3]+'\n'+(answers[i]||'')).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='1942-reflection.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('voice').onclick=()=>{if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(data[idx][2]);u.lang='zh-TW';u.rate=.85;speechSynthesis.speak(u)};$('sound').onclick=async()=>{if(!audio){audio=new AudioContext();let buf=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),v=buf.getChannelData(0);let last=0;for(let i=0;i<v.length;i++){last=.97*last+.03*(Math.random()*2-1);v[i]=last}let src=audio.createBufferSource();src.buffer=buf;src.loop=true;gain=audio.createGain();gain.gain.value=.35;src.connect(gain).connect(audio.destination);src.start()}else if(audio.state==='running'){await audio.suspend();$('sound').textContent='開啟環境音';return}await audio.resume();$('sound').textContent='關閉環境音'};
-let start;renderer.domElement.addEventListener('pointerdown',e=>start=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>6)return;let r=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);let hit=ray.intersectObjects(targets,true)[0];if(hit){let o=hit.object;while(o&&!targets.includes(o))o=o.parent;if(o)interact(o)}});new ResizeObserver(()=>{let w=$('view').clientWidth,h=$('view').clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe($('view'));show(0);renderer.setAnimationLoop(t=>{movers.forEach(f=>f(t/1000));if(timer)controls.rotateLeft?.(.001);controls.update();renderer.render(scene,camera)});
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { CHAPTERS, SEASONS, WEATHERS, TIME_PRESETS, formatClock } from './data.js';
+import { CHAPTER_VIEWS, CHAPTER_SEL, CASEL } from './sel-data.js';
+import { SoundEngine } from './audio.js';
+import { SceneWorld } from './world.js';
+import { DashboardManager } from './dashboards.js';
+import { SELManager } from './sel.js';
+import { Illustrations } from './illustrations.js';
+import { whenVisible } from './loader.js';
+
+const $ = (id) => document.getElementById(id);
+
+const PANORAMA_POS = new T.Vector3(21, 15.5, 24);
+const PANORAMA_TARGET = new T.Vector3(0, 1.2, -1);
+const FILM_WARMTH = [0.1, 0.22, 0.3, 0.24, 0.18, 0.06];
+
+let chapterIdx = 0;
+let autoPlayTimer = null;
+let timeFlowOn = false;
+let env = { ...CHAPTERS[0].defaultEnv };
+let answers = {};
+try {
+  answers = JSON.parse(localStorage.getItem('henan1942') || '{}');
+} catch {}
+
+// --- Core Systems ---
+const audio = new SoundEngine();
+const dashboards = new DashboardManager();
+const sel = new SELManager({ audio });
+
+const viewEl = $('view');
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(46, 1, 0.1, 260);
+const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+viewEl.append(renderer.domElement);
+$('loading')?.remove();
+
+// --- Cinematic post-processing: bloom + vignette + film grain + historical sepia ---
+const FilmShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uGrain: { value: 0.032 },
+    uWarmth: { value: FILM_WARMTH[0] }
+  },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; uniform float uWarmth; varying vec2 vUv;
+    float rand(vec2 co){ return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 sepia = vec3(l * 1.07, l * 0.95, l * 0.78);
+      c.rgb = mix(c.rgb, sepia, uWarmth);
+      float d = length(vUv - 0.5);
+      c.rgb *= mix(1.0, 0.58, smoothstep(0.32, 0.78, d));
+      c.rgb += (rand(vUv * 1000.0 + fract(uTime) * 61.0) - 0.5) * uGrain;
+      gl_FragColor = c;
+    }`
+};
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new T.Vector2(640, 400), 0.42, 0.55, 0.82);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+const filmPass = new ShaderPass(FilmShader);
+composer.addPass(filmPass);
+let fxOn = !(window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 760);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.maxPolarAngle = Math.PI / 2.06;
+controls.minDistance = 3.2;
+controls.maxDistance = 58;
+controls.touches = { ONE: T.TOUCH.ROTATE, TWO: T.TOUCH.DOLLY_PAN };
+
+const world = new SceneWorld(scene, audio);
+
+// --- Smooth Camera Tween ---
+let cameraTween = null;
+function flyTo(pos, target, duration = 0.75) {
+  cameraTween = {
+    startPos: camera.position.clone(),
+    startTarget: controls.target.clone(),
+    endPos: pos.clone(),
+    endTarget: target.clone(),
+    elapsed: 0,
+    duration
+  };
+}
+
+function resetPanorama(immediate = false) {
+  if (immediate) {
+    cameraTween = null;
+    camera.position.copy(PANORAMA_POS);
+    controls.target.copy(PANORAMA_TARGET);
+    controls.update();
+  } else {
+    flyTo(PANORAMA_POS, PANORAMA_TARGET, 0.8);
+  }
+}
+
+function chapterView(i, duration = 1.8) {
+  const v = CHAPTER_VIEWS[i];
+  flyTo(new T.Vector3(...v.pos), new T.Vector3(...v.target), duration);
+}
+
+function focusObject(obj) {
+  if (!obj) return;
+  const wp = new T.Vector3();
+  obj.getWorldPosition(wp);
+  const off = obj.userData.focusOffset || [4.2, 2.8, 5.0];
+  const camPos = wp.clone().add(new T.Vector3(off[0], off[1], off[2]));
+  const target = wp.clone().add(new T.Vector3(0, obj.userData.character ? 1.3 : 1.0, 0));
+  flyTo(camPos, target, 0.8);
+}
+
+controls.addEventListener('start', () => {
+  cameraTween = null;
+});
+
+// --- Interaction & Speech Card ---
+let currentTargets = [];
+let activeTargetObj = null;
+
+/** mode: 'click'（場景點擊／人物按鈕）或 'action'（觸發動作按鈕） */
+function interact(obj, mode = 'click') {
+  if (!obj) return;
+  activeTargetObj = obj;
+  world.selectObject(obj);
+  const ch = obj.userData.character;
+  if (ch) {
+    if (mode === 'action') obj.userData.action?.();
+    else ch.stopWalk();
+    world.talk(obj);
+    sel.renderPersona(obj.userData.id, (kind) => world.reactCharacter(obj, kind));
+    $('sc-act').textContent = '切換行走／停駐';
+  } else {
+    obj.userData.action?.();
+    sel.clearPersona();
+    $('sc-act').textContent = '觸發動作';
+  }
+  const { name, role, desc } = obj.userData;
+  $('info').textContent = `${name}｜${desc}`;
+  $('sc-name').textContent = name;
+  $('sc-role').textContent = role ? ` · ${role}` : '';
+  $('sc-desc').textContent = desc;
+  $('speech-card').classList.remove('hidden');
+  $('speech-card').classList.toggle('is-person', !!ch);
+}
+
+function closeSpeech() {
+  $('speech-card').classList.add('hidden');
+  world.selectObject(null);
+  activeTargetObj = null;
+}
+$('sc-close').onclick = closeSpeech;
+$('sc-act').onclick = () => activeTargetObj && interact(activeTargetObj, 'action');
+$('sc-focus').onclick = () => activeTargetObj && focusObject(activeTargetObj);
+
+// --- Environment Sync ---
+function syncEnvUI() {
+  const h = ((env.time % 24) + 24) % 24;
+  $('time-slider').value = h.toFixed(1);
+  $('time-readout').textContent = formatClock(h);
+  $('season-readout').textContent = SEASONS[env.season].full;
+  $('weather-readout').textContent = WEATHERS[env.weather].label;
+  [...$('season-btns').children].forEach((b) => b.classList.toggle('active', b.dataset.season === env.season));
+  [...$('weather-btns').children].forEach((b) => b.classList.toggle('active', b.dataset.weather === env.weather));
+  world.applyEnvironment(env);
+  dashboards.renderClimate(env, chapterIdx);
+  audio.applyEnvironment(env, chapterIdx, CHAPTERS[chapterIdx].musicMood);
+}
+
+// --- Cinematic chapter title card ---
+function showChapterCard(i) {
+  const ch = CHAPTERS[i];
+  const comp = CASEL[CHAPTER_SEL[i].competency];
+  $('cc-num').textContent = `第 ${i + 1} 幕 · ${ch.date}`;
+  $('cc-title').textContent = ch.title;
+  $('cc-sub').textContent = ch.subtitle;
+  $('cc-sel').textContent = `SEL 焦點｜${comp.icon} ${comp.label}`;
+  const card = $('chapter-card');
+  card.classList.remove('show');
+  void card.offsetWidth;
+  card.classList.add('show');
+}
+
+// --- Chapter Loading ---
+function showChapter(n, syncEnv = true) {
+  chapterIdx = (n + CHAPTERS.length) % CHAPTERS.length;
+  const ch = CHAPTERS[chapterIdx];
+
+  $('date').textContent = ch.date;
+  $('heading').textContent = ch.title;
+  $('subtitle').textContent = ch.subtitle;
+  $('story').textContent = ch.story;
+  $('question').textContent = ch.question;
+  $('progress').value = chapterIdx;
+  $('answer').value = answers[chapterIdx] || '';
+  $('hud-chapter-pill').textContent = `第 ${chapterIdx + 1} 幕 · ${ch.title}`;
+  $('info').textContent = '點選 3D 場景中的人物、建築、機關或金色「史料光點」展開互動。';
+  closeSpeech();
+
+  [...$('timeline').children].forEach((b, i) => b.classList.toggle('active', i === chapterIdx));
+  if (syncEnv) env = { ...ch.defaultEnv };
+
+  currentTargets = world.build(chapterIdx);
+  const objs = $('objects');
+  objs.replaceChildren();
+  currentTargets.forEach((obj) => {
+    const b = document.createElement('button');
+    const isChar = !!obj.userData.character;
+    const isSpot = obj.userData.id?.startsWith('spot-');
+    b.className = isChar ? 'chip-person' : isSpot ? 'chip-spot' : '';
+    b.textContent = `${isChar ? '🧑 ' : isSpot ? '✨ ' : ''}${obj.userData.name.replace('史料光點：', '')}`;
+    b.onclick = () => {
+      interact(obj, 'click');
+      focusObject(obj);
+    };
+    objs.append(b);
+  });
+
+  sel.setChapter(
+    chapterIdx,
+    currentTargets.filter((o) => o.userData.character).map((o) => o.userData.id)
+  );
+  syncEnvUI();
+  dashboards.renderChapterDashboards(chapterIdx);
+  showChapterCard(chapterIdx);
+  chapterView(chapterIdx);
+  audio.playPageTurn();
+  if (chapterIdx === 3) setTimeout(() => audio.playTrainWhistle(), 1200);
+  if (chapterIdx === 5) setTimeout(() => audio.playBell(98), 900);
+}
+
+// --- Build Static Controls ---
+CHAPTERS.forEach((ch, i) => {
+  const b = document.createElement('button');
+  b.textContent = `${i + 1} ${ch.title}`;
+  b.onclick = () => showChapter(i, true);
+  $('timeline').append(b);
+});
+
+TIME_PRESETS.forEach((p) => {
+  const b = document.createElement('button');
+  b.textContent = p.label;
+  b.onclick = () => {
+    env.time = p.time;
+    syncEnvUI();
+  };
+  $('time-presets').append(b);
+});
+
+Object.entries(SEASONS).forEach(([key, s]) => {
+  const b = document.createElement('button');
+  b.textContent = s.label;
+  b.dataset.season = key;
+  b.onclick = () => {
+    env.season = key;
+    syncEnvUI();
+  };
+  $('season-btns').append(b);
+});
+
+Object.entries(WEATHERS).forEach(([key, w]) => {
+  const b = document.createElement('button');
+  b.textContent = w.label;
+  b.dataset.weather = key;
+  b.onclick = () => {
+    env.weather = key;
+    syncEnvUI();
+  };
+  $('weather-btns').append(b);
+});
+
+// --- Event Listeners ---
+$('prev').onclick = () => showChapter(chapterIdx - 1, true);
+$('next').onclick = () => showChapter(chapterIdx + 1, true);
+$('progress').oninput = (e) => showChapter(+e.target.value, true);
+
+[$('reset'), $('reset-top'), $('hud-reset')].forEach((b) => (b.onclick = () => resetPanorama(false)));
+$('hud-view').onclick = () => chapterView(chapterIdx, 1.2);
+
+$('hud-fullscreen').onclick = async () => {
+  if (!document.fullscreenElement) await viewEl.requestFullscreen?.();
+  else await document.exitFullscreen?.();
+};
+
+function syncFxBtn() {
+  $('hud-fx').textContent = `電影質感：${fxOn ? '開' : '關'}`;
+  $('hud-fx').classList.toggle('on', fxOn);
+}
+$('hud-fx').onclick = () => {
+  fxOn = !fxOn;
+  syncFxBtn();
+};
+syncFxBtn();
+
+$('time-slider').oninput = (e) => {
+  env.time = parseFloat(e.target.value);
+  syncEnvUI();
+};
+
+$('time-flow').onclick = () => {
+  timeFlowOn = !timeFlowOn;
+  $('time-flow').textContent = `⏱ 時間流動：${timeFlowOn ? '開' : '關'}`;
+  $('time-flow').classList.toggle('active', timeFlowOn);
+};
+
+$('sync-env').onclick = () => {
+  env = { ...CHAPTERS[chapterIdx].defaultEnv };
+  syncEnvUI();
+};
+
+$('play').onclick = () => {
+  if (autoPlayTimer) {
+    clearInterval(autoPlayTimer);
+    autoPlayTimer = null;
+    $('play').textContent = '▶ 自動播放';
+  } else {
+    if (chapterIdx === CHAPTERS.length - 1) showChapter(0, true);
+    autoPlayTimer = setInterval(() => {
+      if (chapterIdx === CHAPTERS.length - 1) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        $('play').textContent = '▶ 自動播放';
+      } else {
+        showChapter(chapterIdx + 1, true);
+      }
+    }, 20000);
+    $('play').textContent = 'Ⅱ 暫停播放';
+  }
+};
+
+// Audio controls (Tone.js)
+$('sound').onclick = async () => {
+  const nextState = !audio.enabled;
+  await audio.setEnabled(nextState);
+  $('sound').textContent = nextState ? '🔇 關閉音訊' : '🔊 開啟音訊 (Tone.js)';
+  $('audio-status-label').textContent = nextState ? 'Tone.js 運作中' : '待機';
+};
+$('toggle-ambience').onclick = () => {
+  const next = !audio.ambienceOn;
+  audio.setLayerToggles({ ambienceOn: next });
+  $('toggle-ambience').textContent = `環境聲景：${next ? '開' : '關'}`;
+  $('toggle-ambience').classList.toggle('active', next);
+};
+$('toggle-music').onclick = () => {
+  const next = !audio.musicOn;
+  audio.setLayerToggles({ musicOn: next });
+  $('toggle-music').textContent = `歷史配樂：${next ? '開' : '關'}`;
+  $('toggle-music').classList.toggle('active', next);
+};
+$('vol-slider').oninput = (e) => audio.setLayerToggles({ masterVol: parseFloat(e.target.value) });
+
+$('bubble-toggle').onchange = (e) => world.setBubblesVisible(e.target.checked);
+$('calm-top').onclick = () => sel.openBreathing();
+
+// Voice narration
+$('voice').onclick = () => {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${CHAPTERS[chapterIdx].title}。${CHAPTERS[chapterIdx].story}`);
+  u.lang = 'zh-TW';
+  u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+};
+
+// Reflection persistence & export
+$('answer').oninput = (e) => {
+  answers[chapterIdx] = e.target.value;
+  try {
+    localStorage.setItem('henan1942', JSON.stringify(answers));
+  } catch {}
+};
+
+// --- Illustrations, historiography & lazy 3D modules ---
+let prism = null;
+const illus = new Illustrations({
+  audio,
+  onLens: (id) => {
+    illus.setActiveCard(id);
+    illus.highlightLens(id);
+    prism?.selectById(id);
+  }
+});
+
+$('export').onclick = () => {
+  const text =
+    CHAPTERS.map((c, i) => `【${c.date}｜${c.title}】\n思辨問題：${c.question}\n我的筆記：${answers[i] || '（未填寫）'}`).join('\n\n') +
+    '\n' +
+    sel.exportText() +
+    '\n' +
+    illus.exportText();
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '1942-學習紀錄.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// MapLibre：詳細中國地圖（進入畫面才載入）
+let histMap = null;
+whenVisible($('map-section'), async () => {
+  const status = (t) => {
+    $('map-status').textContent = t;
+    $('map-status').classList.toggle('hidden', !t);
+  };
+  try {
+    const { HistoryMap } = await import('./geomap.js');
+    histMap = new HistoryMap({
+      container: 'hist-map',
+      audio,
+      onStatus: status,
+      onCaption: (caption, label) => {
+        $('map-caption').innerHTML = `<strong>${label || ''}</strong>　${caption}`;
+      }
+    });
+    await histMap.init();
+  } catch (e) {
+    console.error(e);
+    status('地圖載入失敗：請確認網路連線（需連線至 jsDelivr 與 OpenFreeMap）。');
+  }
+});
+document.querySelectorAll('#era-btns button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('#era-btns button').forEach((x) => x.classList.toggle('active', x === b));
+    histMap?.setEra(b.dataset.era);
+  };
+});
+document.querySelectorAll('#map-layers input').forEach((inp) => {
+  inp.onchange = () => histMap?.setLayer(inp.dataset.group, inp.checked);
+});
+$('map-terrain').onchange = (e) => histMap?.setTerrain(e.target.checked);
+$('map-tour-next').onclick = () => {
+  const i = histMap?.tour(1);
+  if (i !== undefined) {
+    const era = ['1942', '1942', '1942', '1942', '1942', '1944'][i];
+    document.querySelectorAll('#era-btns button').forEach((x) => x.classList.toggle('active', x.dataset.era === era));
+  }
+};
+$('map-tour-prev').onclick = () => histMap?.tour(-1);
+
+// 地圖 / 3D 地球 分頁
+let globe = null;
+document.querySelectorAll('#geo-tabs .tab-btn').forEach((btn) => {
+  btn.onclick = async () => {
+    document.querySelectorAll('#geo-tabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.geo-pane').forEach((p) => p.classList.toggle('active', p.dataset.pane === btn.dataset.tab));
+    if (btn.dataset.tab === 'map') histMap?.resize();
+    if (btn.dataset.tab === 'globe') {
+      if (!globe) {
+        const status = (t) => {
+          $('globe-status').textContent = t;
+          $('globe-status').classList.toggle('hidden', !t);
+        };
+        try {
+          const { HistoryGlobe } = await import('./globe.js');
+          globe = new HistoryGlobe({
+            container: 'hist-globe',
+            audio,
+            onStatus: status,
+            onCaption: (c) => ($('globe-caption').textContent = c)
+          });
+          await globe.init();
+        } catch (e) {
+          console.error(e);
+          status('3D 地球載入失敗：請確認網路連線（需連線至 jsDelivr）。');
+        }
+      } else {
+        globe.resize();
+      }
+    }
+  };
+});
+document.querySelectorAll('#globe-btns button').forEach((b) => {
+  b.onclick = () => globe?.fly(b.dataset.view);
+});
+
+// Babylon.js 史觀稜鏡
+whenVisible($('prism-canvas'), async () => {
+  const status = (t) => {
+    $('prism-status').textContent = t;
+    $('prism-status').classList.toggle('hidden', !t);
+  };
+  try {
+    const { PerspectivePrism } = await import('./prism.js');
+    prism = new PerspectivePrism({
+      canvas: $('prism-canvas'),
+      audio,
+      onStatus: status,
+      onSelect: (id) => {
+        illus.setActiveCard(id);
+        illus.highlightLens(id === 'synthesis' ? null : id);
+      }
+    });
+    await prism.init();
+  } catch (e) {
+    console.error(e);
+    status('3D 展廳載入失敗：請確認網路連線（需連線至 jsDelivr）。');
+  }
+});
+$('prism-all').onclick = () => prism?.synthesis();
+
+// Dashboard Tabs & Expand All
+let allExpanded = false;
+$('dash-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn || allExpanded) return;
+  const tab = btn.dataset.tab;
+  document.querySelectorAll('#dash-tabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('#dashboards-panel .tab-pane').forEach((p) => p.classList.toggle('active', p.dataset.pane === tab));
+});
+
+$('toggle-all-tabs').onclick = () => {
+  allExpanded = !allExpanded;
+  $('toggle-all-tabs').textContent = allExpanded ? '分頁檢視' : '全部展開';
+  $('dash-tabs').style.display = allExpanded ? 'none' : 'flex';
+  const activeTab = document.querySelector('#dash-tabs .tab-btn.active')?.dataset.tab || 'climate';
+  document.querySelectorAll('#dashboards-panel .tab-pane').forEach((p) => {
+    p.classList.toggle('active', allExpanded || p.dataset.pane === activeTab);
+  });
+};
+
+// --- Raycasting (Hover Tooltip & Tap/Click) ---
+const raycaster = new T.Raycaster();
+const pointerNdc = new T.Vector2();
+let pointerDownXY = null;
+const tooltipEl = $('hud-tooltip');
+
+function pickTarget(clientX, clientY) {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointerNdc.x = ((clientX - r.left) / r.width) * 2 - 1;
+  pointerNdc.y = -((clientY - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNdc, camera);
+  const hits = raycaster.intersectObjects(currentTargets, true);
+  if (!hits.length) return null;
+  let obj = hits[0].object;
+  while (obj && !currentTargets.includes(obj)) obj = obj.parent;
+  return obj || null;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownXY = [e.clientX, e.clientY];
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  const hit = pickTarget(e.clientX, e.clientY);
+  if (hit) {
+    tooltipEl.textContent = `${hit.userData.name}（${hit.userData.character ? '點擊對話' : '點擊互動'}）`;
+    tooltipEl.classList.add('visible');
+    renderer.domElement.style.cursor = 'pointer';
+  } else {
+    tooltipEl.classList.remove('visible');
+    renderer.domElement.style.cursor = 'grab';
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerDownXY) return;
+  const dist = Math.hypot(e.clientX - pointerDownXY[0], e.clientY - pointerDownXY[1]);
+  pointerDownXY = null;
+  if (dist > 7) return;
+  const hit = pickTarget(e.clientX, e.clientY);
+  if (hit) interact(hit, 'click');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('speech-card').classList.contains('hidden')) closeSpeech();
+});
+
+// --- Resize & Boot ---
+new ResizeObserver(() => {
+  const w = viewEl.clientWidth || 640;
+  const h = viewEl.clientHeight || 400;
+  renderer.setSize(w, h);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}).observe(viewEl);
+
+resetPanorama(true);
+showChapter(0, true);
+
+// --- Animation Loop ---
+let prevMs = performance.now();
+let fpsSmooth = 60;
+
+renderer.setAnimationLoop((nowMs) => {
+  const dt = Math.min(0.05, (nowMs - prevMs) / 1000);
+  prevMs = nowMs;
+  if (dt > 0) fpsSmooth = fpsSmooth * 0.92 + (1 / dt) * 0.08;
+
+  if (timeFlowOn) {
+    env.time = (env.time + dt * 0.55) % 24;
+    syncEnvUI();
+  }
+
+  if (cameraTween) {
+    cameraTween.elapsed += dt;
+    const t = Math.min(1, cameraTween.elapsed / cameraTween.duration);
+    const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
+    controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, ease);
+    if (t >= 1) cameraTween = null;
+  }
+
+  controls.autoRotate = !!autoPlayTimer && !cameraTween;
+  controls.autoRotateSpeed = 0.45;
+
+  world.update(nowMs / 1000, dt, camera);
+  controls.update();
+
+  if (fxOn) {
+    filmPass.uniforms.uTime.value = nowMs / 1000;
+    const tw = FILM_WARMTH[chapterIdx];
+    filmPass.uniforms.uWarmth.value += (tw - filmPass.uniforms.uWarmth.value) * Math.min(1, dt * 1.5);
+    composer.render(dt);
+  } else {
+    renderer.render(scene, camera);
+  }
+  dashboards.updateLiveTelemetry(nowMs, world, camera, controls, audio, fpsSmooth);
+});

@@ -1,1 +1,452 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1942：飢餓之路</title><style>*{box-sizing:border-box}body{margin:0;background:#171b1b;color:#eee5d3;font:16px system-ui}header,section,aside{padding:16px}header{background:#292a24}h1,h2,p{margin:0 0 10px}small{color:#c5b89d}main{display:grid;grid-template-columns:2fr 1fr;gap:12px}#view{height:55vh;position:relative;background:#39362e}canvas{display:block;width:100%;height:100%;touch-action:none}button{background:#ded0ae;color:#25241e;border:0;border-radius:6px;padding:10px;margin:3px;cursor:pointer;font-size:15px}button.active{background:#b77b45;color:white}aside,section{background:#252a28;border-radius:8px}#map{width:100%;background:#192c32;border-radius:8px}#timeline{display:flex;flex-wrap:wrap}#progress{width:100%}#info{min-height:80px;color:#f4d9a8}label{display:block;margin:8px 0}textarea{width:100%;background:#151a19;color:white;padding:10px} @media(max-width:750px){main{grid-template-columns:1fr}#view{height:48vh}} </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><header><small>歷史實驗室 / 1941–1943 / 教學重建</small><h1>1942：飢餓之路</h1><p>天災、戰爭與人的選擇</p></header><main><div><div id="view"><div id="loading">載入 3D 場景中（需要網路）</div></div><section><button id="play">▶ 自動播放</button><button id="prev">上一幕</button><button id="next">下一幕</button><button id="reset">回到全景</button><button id="sound">開啟環境音</button><button id="voice">朗讀解說</button><input id="progress" type="range" min="0" max="5" value="0" aria-label="歷史時間軸"><div id="timeline"></div><small>拖曳旋轉、滾輪或雙指縮放；點選場景物件與人物。</small></section></div><aside><small id="date"></small><h2 id="heading"></h2><p id="story"></p><svg id="map" viewBox="0 0 360 180" role="img" aria-label="世界地圖示意，河南及陝西"><g fill="#687b69" stroke="#9aab90" stroke-width=".6"><path d="M12 38L38 18 75 20 100 39 84 57 65 60 57 83 40 68 23 62Z M76 88L104 92 116 113 97 151 85 163 76 129Z M145 37L167 25 187 37 178 57 151 60Z M148 68L182 63 199 91 180 132 160 122 145 91Z M180 34L226 19 283 26 333 45 315 65 288 70 270 95 252 81 232 100 218 75 195 66Z M282 123L320 116 338 139 315 151 287 145Z"/></g><g stroke="#c0c9c4" opacity=".25"><path d="M0 90H360M180 0V180"/></g><circle cx="293" cy="55" r="5" fill="#e9a24d"/><text x="300" y="48" fill="white" font-size="10">河南</text><path id="route" d="M293 55L288 56" stroke="#ffdc86" stroke-width="3" stroke-dasharray="2 2"/><text x="8" y="173" fill="#ddd" font-size="10">世界位置示意・非精確疆界</text></svg><svg viewBox="0 0 360 100" style="width:100%;background:#192c32"><path d="M275 48Q210 20 100 55" stroke="#d9ac66" stroke-width="2" fill="none" stroke-dasharray="5 4"/><circle cx="275" cy="48" r="5" fill="#e9a24d"/><circle cx="100" cy="55" r="5" fill="#e9a24d"/><text x="255" y="35" fill="white" font-size="13">河南</text><text x="70" y="40" fill="white" font-size="13">陝西</text><text x="125" y="85" fill="#ddd" font-size="12">部分災民向西遷徙（示意）</text></svg><h3>歷史觀察儀表板</h3><div id="meters"></div><small>定性教學指標，非統計數據。</small><h3>互動探索</h3><div id="info" aria-live="polite">點選場景中的物件。</div><div id="objects"></div><h3>思辨任務</h3><p id="question"></p><textarea id="answer" rows="3" placeholder="記錄你的觀察（儲存在本機）"></textarea><button id="export">匯出學習紀錄</button></aside></main><section><h2>史料與重建說明</h2><p>1942–1943 年河南饑荒發生於抗日戰爭期間，乾旱、部分地區蝗災、戰爭破壞、徵糧與救濟不足等因素交織。死亡人數估計存在差異，本作品不將推估數字當作精確統計。</p><p>延伸閱讀：Theodore H. White、Annalee Jacoby，《Thunder Out of China》（1946）；Micah S. Muscolino，《The Ecology of War in China》（2015）。場景、人物與對話為教學重建，不是原始史料。</p></section><script type="module" src="app.js"></script></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>1942：飢餓之路｜3D 歷史・SEL 社會情緒學習・多元史觀沉浸式教材</title>
+  <meta name="description" content="以 Three.js、Babylon.js、CesiumJS、MapLibre GL JS 與 Tone.js 打造的 1942–43 河南饑荒互動教材，整合 SEL 社會情緒學習與多元史觀思辨。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">饑<br>荒</div>
+      <div>
+        <span class="brand-kicker">歷史實驗室 · 1941–1943 · 3D 教學重建 · SEL 社會情緒學習</span>
+        <h1>1942：飢餓之路</h1>
+        <p class="subtitle">天災、戰爭與人的選擇 — 同一段史實，不同立場，不同解讀</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="sound" class="primary">🔊 開啟音訊 (Tone.js)</button>
+      <button id="voice">🗣 朗讀解說</button>
+      <button id="calm-top" class="calm">🫁 安定呼吸</button>
+      <button id="reset-top">🧭 回到全景</button>
+    </div>
+    <nav class="site-nav" aria-label="章節導覽">
+      <a href="#stage">🏘️ 3D 村落</a>
+      <a href="#sel-panel">🌱 SEL 學習</a>
+      <a href="#map-section">🗺️ 地圖與地球</a>
+      <a href="#background-section">📜 歷史背景</a>
+      <a href="#lens-section">🔍 史觀稜鏡</a>
+    </nav>
+  </header>
+
+  <main class="layout-main" id="stage">
+    <!-- Left / Stage Column -->
+    <div class="stage-col">
+      <div id="view" class="viewport-wrap">
+        <div id="loading">載入 3D 場景、虛擬人物與音訊引擎中…</div>
+
+        <div id="chapter-card" class="chapter-card" aria-hidden="true">
+          <span id="cc-num" class="cc-num"></span>
+          <h2 id="cc-title" class="cc-title"></h2>
+          <p id="cc-sub" class="cc-sub"></p>
+          <span id="cc-sel" class="cc-sel"></span>
+        </div>
+
+        <div class="hud-top-left">
+          <div id="hud-chapter-pill" class="hud-pill">第一幕 · 風暴之前</div>
+          <div id="hud-tooltip" class="hud-tooltip"></div>
+        </div>
+
+        <div class="hud-top-right">
+          <div id="hud-env-pill" class="hud-pill">15:12 · 春 · 晴朗 · 18°C</div>
+          <div class="hud-row">
+            <button id="hud-view" class="hud-btn" title="回到本幕電影鏡位">🎬 本幕鏡位</button>
+            <button id="hud-reset" class="hud-btn secondary" title="回到全景視角">全景</button>
+            <button id="hud-fx" class="hud-btn secondary" title="切換泛光、暗角與底片顆粒後製">電影質感：開</button>
+            <button id="hud-fullscreen" class="hud-btn secondary" title="切換全螢幕">⛶</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div class="hud-pill">拖曳旋轉 · 滾輪縮放 · 點擊人物對話 · 金色光點是史料</div>
+        </div>
+
+        <div class="hud-bottom-right">
+          <div id="speech-card" class="speech-card hidden" role="dialog" aria-live="polite" aria-label="人物與物件互動卡">
+            <div class="speech-card-head">
+              <div>
+                <strong id="sc-name"></strong>
+                <span id="sc-role" class="speech-role"></span>
+                <div id="sc-emotion"></div>
+              </div>
+              <button id="sc-close" class="icon-btn" aria-label="關閉">✕</button>
+            </div>
+            <p id="sc-desc" class="sc-desc"></p>
+            <div id="sc-sel" class="sc-sel"></div>
+            <div class="btn-group">
+              <button id="sc-act" class="primary small">觸發動作</button>
+              <button id="sc-focus" class="small">🎯 聚焦鏡頭</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playback & Timeline Panel -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>歷史時間軸與導覽控制</h2>
+          <div class="btn-group">
+            <button id="play" class="primary">▶ 自動播放</button>
+            <button id="prev">上一幕</button>
+            <button id="next">下一幕</button>
+            <button id="reset">回到全景</button>
+          </div>
+        </div>
+        <input id="progress" type="range" min="0" max="5" value="0" aria-label="歷史時間軸">
+        <div id="timeline" class="chip-row chapter-row"></div>
+      </section>
+
+      <!-- Time, Season & Climate Control Panel -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>時空、四季與氣候模擬控制</h2>
+          <div class="btn-group">
+            <button id="time-flow">⏱ 時間流動：關</button>
+            <button id="sync-env">↺ 還原此幕預設</button>
+          </div>
+        </div>
+        <div class="env-grid">
+          <div class="env-box">
+            <div class="env-label"><span>晝夜時間變化</span><strong id="time-readout">15:12</strong></div>
+            <input id="time-slider" type="range" min="0" max="23.9" step="0.1" value="15.2" aria-label="時間滑桿">
+            <div id="time-presets" class="chip-row"></div>
+          </div>
+          <div class="env-box">
+            <div class="env-label"><span>四季更迭</span><strong id="season-readout">春季</strong></div>
+            <div id="season-btns" class="chip-row"></div>
+            <small class="block-note">影響樹冠葉色、草地、春花、積雪、河溝冰層與地表溫度。</small>
+          </div>
+          <div class="env-box">
+            <div class="env-label"><span>氣候與災害</span><strong id="weather-readout">晴朗</strong></div>
+            <div id="weather-btns" class="chip-row"></div>
+            <small class="block-note">即時驅動雨雪塵暴粒子、蝗群、雲層、草浪、旗幟與 Tone.js 聲景。</small>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right / Narrative, SEL, Dashboards & Reflection Column -->
+    <aside class="side-col">
+      <section class="panel story-panel">
+        <span id="date" class="story-date"></span>
+        <h2 id="heading" class="story-heading"></h2>
+        <div id="subtitle" class="story-subtitle"></div>
+        <p id="story"></p>
+        <div id="info" class="info-box" aria-live="polite">點選 3D 場景中的人物、建築、機關或金色「史料光點」展開互動。</div>
+        <div class="objects-label">場景中的人物、物件與史料（點擊聚焦）：</div>
+        <div id="objects" class="chip-row"></div>
+      </section>
+
+      <!-- SEL Panel -->
+      <section class="panel sel-panel" id="sel-panel">
+        <div class="panel-head">
+          <h3>🌱 SEL 社會情緒學習</h3>
+          <button id="calm-btn" class="calm small">🫁 安定呼吸</button>
+        </div>
+        <div id="casel-row" class="casel-row"></div>
+        <p id="sel-focus" class="sel-focus"></p>
+
+        <div class="sel-block">
+          <div class="sel-label"><span class="step">1</span>情緒溫度計：此刻我的感受</div>
+          <div class="mood-axes"><span>↑ 能量高</span><span>能量低 ↓</span></div>
+          <div id="mood-grid" class="mood-grid"></div>
+          <div id="mood-echo" class="sel-echo"></div>
+        </div>
+
+        <div class="sel-block">
+          <div class="sel-label"><span class="step">2</span>同理對話：傾聽人物的感受與需要</div>
+          <div id="empathy-hint" class="sel-echo"></div>
+        </div>
+
+        <div class="sel-block">
+          <div class="sel-label"><span class="step">3</span>兩難抉擇：如果是你，會怎麼做？</div>
+          <p id="dilemma-prompt" class="dilemma-prompt"></p>
+          <div id="dilemma-options" class="dilemma-options"></div>
+          <div id="dilemma-reflect" class="sel-reflect"></div>
+        </div>
+
+        <div class="sel-tip" id="sel-strategy"></div>
+        <label class="sel-toggle"><input type="checkbox" id="bubble-toggle" checked> 在 3D 場景中顯示人物情緒泡泡</label>
+      </section>
+
+      <!-- Multi-Instrument Dashboards & Monitors -->
+      <section class="panel" id="dashboards-panel">
+        <div class="panel-head">
+          <h3>觀測儀表板與即時顯示器</h3>
+          <button id="toggle-all-tabs" class="small">全部展開</button>
+        </div>
+        <div class="tab-bar" id="dash-tabs">
+          <button class="tab-btn active" data-tab="climate">氣象與聲景</button>
+          <button class="tab-btn" data-tab="history">歷史壓力</button>
+          <button class="tab-btn" data-tab="sel">SEL 成長</button>
+          <button class="tab-btn" data-tab="telemetry">遙測</button>
+          <button class="tab-btn" data-tab="maps">遷徙圖</button>
+        </div>
+
+        <div class="tab-pane active" data-pane="climate">
+          <div id="climate-gauges" class="gauges-grid"></div>
+          <div class="solar-box">
+            <svg id="solar-arc" viewBox="0 0 180 72" role="img" aria-label="太陽與月亮軌道高度顯示器"></svg>
+          </div>
+          <div class="scope-wrap">
+            <div class="env-label"><span>Tone.js 即時頻譜與波形</span><strong id="audio-status-label">待機</strong></div>
+            <canvas id="audio-scope" width="420" height="76"></canvas>
+            <div class="chip-row" style="align-items:center">
+              <button id="toggle-ambience" class="active">環境聲景：開</button>
+              <button id="toggle-music" class="active">歷史配樂：開</button>
+              <label class="vol-label">音量 <input id="vol-slider" type="range" min="0" max="1" step="0.02" value="0.72"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="history">
+          <div id="social-meters"></div>
+          <div class="chart-box"><svg id="trend-chart" viewBox="0 0 320 112" role="img" aria-label="六幕歷史壓力趨勢折線圖"></svg></div>
+          <small class="block-note">定性教學指標，呈現災情與制度壓力之演變趨勢，非精確統計數據。</small>
+        </div>
+
+        <div class="tab-pane" data-pane="sel">
+          <div class="chart-box"><svg id="sel-radar" viewBox="0 0 260 230" role="img" aria-label="SEL 五大能力練習雷達圖"></svg></div>
+          <div id="sel-footprint"></div>
+        </div>
+
+        <div class="tab-pane" data-pane="telemetry">
+          <div id="camera-readout" class="hud-pill readout-pill">鏡頭距 28.0m · 方位 40° · 60 FPS</div>
+          <div id="telemetry-grid" class="telemetry-grid"></div>
+        </div>
+
+        <div class="tab-pane" data-pane="maps">
+          <div class="maps-stack">
+            <svg id="map" class="map-svg" viewBox="0 0 360 160" role="img" aria-label="世界位置示意圖">
+              <g fill="#5b6e5c" stroke="#92a38a" stroke-width=".6">
+                <path d="M12 34L38 16 75 18 100 35 84 52 65 55 57 76 40 62 23 56Z M76 80L104 84 116 104 97 139 85 150 76 118Z M145 34L167 22 187 34 178 52 151 55Z M148 62L182 58 199 84 180 122 160 112 145 84Z M180 31L226 17 283 24 333 41 315 60 288 64 270 88 252 74 232 92 218 68 195 60Z M282 113L320 107 338 128 315 139 287 134Z"/>
+              </g>
+              <g stroke="#c0c9c4" opacity=".2"><path d="M0 80H360M180 0V160"/></g>
+              <circle cx="293" cy="50" r="5" fill="#e9a24d"/>
+              <text x="300" y="45" fill="#fff" font-size="10">河南</text>
+              <path id="route" d="M293 50L280 52" stroke="#ffdc86" stroke-width="3" stroke-dasharray="2 2"/>
+              <text x="8" y="152" fill="#ccc" font-size="9.5">世界位置示意・詳細地圖請見下方「地圖與地球」</text>
+            </svg>
+            <svg class="map-svg" viewBox="0 0 360 118" role="img" aria-label="豫陝西遷走廊與隴海鐵路示意圖">
+              <path d="M20 72 Q 110 56, 180 62 T 340 50" fill="none" stroke="rgba(120,165,180,0.3)" stroke-width="6"/>
+              <path d="M312 58 L268 56 L220 58 L168 62 L92 68" stroke="#6f7578" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+              <path id="corridor-active" d="M312 54 Q235 32 168 58 T92 64" stroke="#f2bc64" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>
+              <circle cx="312" cy="58" r="4" fill="#d96b43"/><text x="302" y="76" fill="#e6dcc6" font-size="10">開封/鄭州</text>
+              <circle cx="242" cy="57" r="4" fill="#e9a24d"/><text x="232" y="75" fill="#e6dcc6" font-size="10">洛陽</text>
+              <circle cx="168" cy="62" r="4.5" fill="#f2bc64"/><text x="157" y="80" fill="#e6dcc6" font-size="10">潼關</text>
+              <circle cx="92" cy="68" r="5" fill="#6ea884"/><text x="72" y="85" fill="#e6dcc6" font-size="10">西安/陝西</text>
+              <text id="corridor-stage" x="14" y="20" fill="#f2bc64" font-size="10.5">豫陝遷徙走廊示意</text>
+              <text x="14" y="106" fill="#a89e8c" font-size="9.5">虛線代表隴海鐵路與災民西遷路線（教學定性示意）</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reflection & Export -->
+      <section class="panel">
+        <div class="panel-head">
+          <h3>思辨任務與學習紀錄</h3>
+          <button id="export" class="small">匯出完整紀錄 (.txt)</button>
+        </div>
+        <p id="question" class="question"></p>
+        <textarea id="answer" rows="3" placeholder="記錄你的歷史觀察與生命倫理思考（自動儲存於本機瀏覽器）"></textarea>
+        <small class="block-note">匯出內容包含：各幕思辨筆記、SEL 情緒與抉擇紀錄、史觀判讀與比較筆記。</small>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ================= 地圖與 3D 地球 ================= -->
+  <section class="wide-section" id="map-section">
+    <div class="section-head">
+      <span class="section-kicker">MapLibre GL JS ・ CesiumJS</span>
+      <h2>🗺️ 地理脈絡：詳細中國地圖與 3D 地球</h2>
+      <p>拖曳傾斜地圖、切換年代，觀察戰線、黃泛區、旱災核心區與逃荒路線如何疊加在河南。歷史疆界為<strong>教學示意</strong>，底圖為今日地圖。</p>
+    </div>
+    <div class="tab-bar" id="geo-tabs">
+      <button class="tab-btn active" data-tab="map">🗺️ 詳細地圖（MapLibre）</button>
+      <button class="tab-btn" data-tab="globe">🌏 3D 地球（CesiumJS）</button>
+    </div>
+
+    <div class="geo-pane active" data-pane="map">
+      <div class="map-toolbar">
+        <div class="btn-group" id="era-btns" role="group" aria-label="年代切換">
+          <span class="tb-label">版圖變化</span>
+          <button data-era="1937">1937</button>
+          <button data-era="1938">1938</button>
+          <button data-era="1942" class="active">1942</button>
+          <button data-era="1944">1944</button>
+        </div>
+        <div class="btn-group">
+          <button id="map-tour-prev" class="small">◀</button>
+          <button id="map-tour-next" class="primary small">✈️ 飛行導覽</button>
+        </div>
+      </div>
+      <div class="map-layers" id="map-layers">
+        <label><input type="checkbox" data-group="occupation" checked><i style="background:#c9604a"></i>占領區與政權</label>
+        <label><input type="checkbox" data-group="yellow" checked><i style="background:#2f78b0"></i>黃河與黃泛區</label>
+        <label><input type="checkbox" data-group="climate" checked><i style="background:#e0a64a"></i>旱災與蝗災</label>
+        <label><input type="checkbox" data-group="front" checked><i style="background:#b3261e"></i>1942 前線</label>
+        <label><input type="checkbox" data-group="rail" checked><i style="background:#2b2621"></i>鐵路</label>
+        <label><input type="checkbox" data-group="refugee" checked><i style="background:#e9862a"></i>逃荒路線</label>
+        <label><input type="checkbox" data-group="cities" checked><i style="background:#e9a24d"></i>城市</label>
+        <label class="terrain-toggle"><input type="checkbox" id="map-terrain">⛰️ 3D 地形</label>
+      </div>
+      <div class="geo-frame">
+        <div id="hist-map" class="hist-map"></div>
+        <div id="map-status" class="geo-status">地圖將在捲動到此處時載入…</div>
+      </div>
+      <div id="map-caption" class="geo-caption">選擇年代或按「飛行導覽」開始。點擊城市可查看說明。</div>
+    </div>
+
+    <div class="geo-pane" data-pane="globe">
+      <div class="map-toolbar">
+        <div class="btn-group" id="globe-btns">
+          <span class="tb-label">鏡頭導覽</span>
+          <button data-view="world">🌍 世界戰局</button>
+          <button data-view="china">⚔️ 中國戰線</button>
+          <button data-view="route">🚂 逃荒列車</button>
+          <button data-view="news">📰 新聞之路</button>
+        </div>
+      </div>
+      <div class="geo-frame">
+        <div id="hist-globe" class="hist-map"></div>
+        <div id="globe-status" class="geo-status hidden"></div>
+      </div>
+      <div id="globe-caption" class="geo-caption">點擊地球上的地點或區塊，可在資訊框中閱讀說明。</div>
+    </div>
+  </section>
+
+  <!-- ================= 歷史背景圖解 ================= -->
+  <section class="wide-section" id="background-section">
+    <div class="section-head">
+      <span class="section-kicker">Infographics</span>
+      <h2>📜 歷史背景圖解</h2>
+      <p>從長時段的戰爭與環境，到短時段的天災與決策——饑荒很少只有一個原因。</p>
+    </div>
+
+    <div class="illus-card">
+      <h3>⏳ 從戰爭到記憶：事件時間軸</h3>
+      <div id="history-timeline" class="history-timeline"></div>
+      <div id="timeline-legend" class="timeline-legend"></div>
+    </div>
+
+    <div class="illus-grid">
+      <div class="illus-card">
+        <h3>🕸️ 成因網絡圖：天災？人禍？</h3>
+        <div id="cause-lens-chips" class="chip-row lens-chips"></div>
+        <svg id="cause-web" viewBox="0 0 620 400" role="img" aria-label="河南饑荒成因關係網絡圖"></svg>
+        <div id="cause-note" class="cause-note">點選任一節點查看說明；或選擇上方的史觀，看看不同立場各自「照亮」了哪些成因。</div>
+        <div class="cw-legend"><span><i style="background:#c9604a"></i>戰爭</span><span><i style="background:#7ba668"></i>自然</span><span><i style="background:#6ba0c4"></i>制度與政策</span></div>
+      </div>
+      <div class="illus-card">
+        <h3>🌦️ 氣候與糧價：一年半的災變</h3>
+        <svg id="climate-strip" viewBox="0 0 620 230" role="img" aria-label="1942 至 1943 年氣候與糧價定性圖解"></svg>
+        <div class="today-box">
+          <strong>🌍 連結今天：氣候變遷與糧食安全</strong>
+          <p>聯合國政府間氣候變遷專門委員會（IPCC）評估，暖化會讓部分地區的乾旱與極端高溫更頻繁，衝擊糧食生產。1942 年的教訓提醒我們：天災是否變成饑荒，取決於預警、交通、市場、救濟與資訊是否透明。</p>
+          <p class="today-q">💬 討論：如果今天發生同樣的旱災，哪些制度可以避免悲劇重演？</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 史觀稜鏡 ================= -->
+  <section class="wide-section" id="lens-section">
+    <div class="section-head">
+      <span class="section-kicker">Babylon.js ・ 史學思辨</span>
+      <h2>🔍 同一事實，不同解讀：史觀稜鏡</h2>
+      <p>中國大陸拍攝的電影《一九四二》常被理解為把饑荒歸咎於國民政府；牛津史家 Mitter 的《被遺忘的盟友》同樣認為國府須負責，卻把它放回戰爭脈絡解釋。事實真是只有一種說法嗎？點擊 3D 展廳中的透鏡，看看每一種立場「照亮」了什麼，又「留下了哪些陰影」。</p>
+    </div>
+
+    <div class="prism-layout">
+      <div class="geo-frame prism-frame">
+        <canvas id="prism-canvas" class="prism-canvas" touch-action="none" aria-label="史觀稜鏡 3D 展廳"></canvas>
+        <div id="prism-status" class="geo-status">3D 展廳將在捲動到此處時載入…</div>
+        <button id="prism-all" class="hud-btn prism-all">🔆 疊加所有透鏡</button>
+      </div>
+      <div class="prism-side">
+        <div id="prism-readout" class="prism-readout">點擊柱台上的透鏡（或下方卡片），稜晶會染上該立場的顏色；點擊中央稜晶則疊加所有觀點。</div>
+        <ol id="guide-questions" class="guide-questions"></ol>
+        <label class="note-label" for="lens-note">✍️ 我的史觀比較筆記（會一併匯出）</label>
+        <textarea id="lens-note" rows="4" placeholder="例如：電影與 Mitter 都認為國府有責任，但……"></textarea>
+      </div>
+    </div>
+
+    <div id="perspective-cards" class="perspective-cards"></div>
+
+    <div class="illus-grid">
+      <div class="illus-card">
+        <h3>⚖️ 對照表：電影《一九四二》 vs.《被遺忘的盟友》</h3>
+        <div id="compare-table" class="compare-wrap"></div>
+        <small class="block-note">對照內容為教學整理，非原著引文；建議搭配原書章節與影片片段閱讀。</small>
+      </div>
+      <div class="illus-card">
+        <h3>🧩 判讀練習：史實、詮釋，還是有爭議？</h3>
+        <div id="claim-score" class="claim-score"></div>
+        <div id="claim-game" class="claim-game"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="history-footer">
+    <div class="panel">
+      <h2>史料與教學重建說明</h2>
+      <p>1942–1943 年河南饑荒發生於抗日戰爭期間，長期乾旱、蝗災、1938 年黃河決堤後的生態破壞、戰爭封鎖、中日雙方的徵糧、過重的徵實與救濟延誤等因素交織。死亡人數的估計從約 70 萬到 300 萬不等，本作品著重理解結構性成因、多元詮釋與生命處境，不將任何推估數字當作單一精確統計。</p>
+      <p><strong>延伸閱讀：</strong>Rana Mitter, <em>Forgotten Ally: China’s World War II, 1937–1945</em>（2013，中譯《被遺忘的盟友》）；Micah S. Muscolino, <em>The Ecology of War in China</em>（2014）；Theodore H. White &amp; Annalee Jacoby, <em>Thunder Out of China</em>（1946）；劉震雲《溫故一九四二》（1993）；馮小剛導演電影《一九四二》（2012）。</p>
+      <p style="margin-bottom:0">本作品的 3D 建築、虛擬人物、對話、抉擇情境、儀表板、地圖疆界與聲景均為教學重建，非原始史料。地圖底圖 © OpenStreetMap 貢獻者／OpenFreeMap；地形 © Mapzen／AWS Terrain Tiles；地球影像為 Natural Earth II。</p>
+    </div>
+  </section>
+
+  <!-- ================= Overlays ================= -->
+  <div id="notice-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+    <div class="overlay-card">
+      <span class="brand-kicker">進入前的心理準備</span>
+      <h2 id="notice-title">這是一段沉重的歷史</h2>
+      <p>本作品重建 1942–1943 年河南饑荒，內容涉及飢餓、離散與死亡。體驗過程中感到難過、憤怒或不安，都是正常的反應。</p>
+      <ul class="notice-list">
+        <li>🫁 你可以隨時按「安定呼吸」暫停一下。</li>
+        <li>🌡️ 每一幕都有「情緒溫度計」，幫助你覺察自己的感受。</li>
+        <li>💬 若情緒持續低落，請告訴老師、導師或輔導老師。</li>
+      </ul>
+      <div class="btn-group">
+        <button id="notice-ok" class="primary">我準備好了</button>
+        <button id="notice-breath" class="calm">先做一次安定呼吸</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="calm-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="calm-title">
+    <div class="overlay-card calm-card">
+      <h2 id="calm-title">🫁 安定呼吸・方塊呼吸法</h2>
+      <p class="muted">跟著圓圈的節奏呼吸四輪（約 1 分鐘）。面對沉重的歷史，照顧自己也是學習的一部分。</p>
+      <div class="breath-stage"><div id="breath-circle" class="breath-circle"><span id="breath-text">準備</span></div></div>
+      <div id="breath-count" class="breath-count">第 0 / 4 輪</div>
+      <details class="grounding">
+        <summary>也可以試試 5-4-3-2-1 著陸法</summary>
+        <p>說出你看到的 5 樣東西、摸得到的 4 樣東西、聽到的 3 種聲音、聞到的 2 種氣味、嚐到的 1 種味道。</p>
+      </details>
+      <div class="btn-group center">
+        <button id="breath-start" class="primary">開始</button>
+        <button id="breath-close">結束</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
