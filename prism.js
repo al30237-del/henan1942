@@ -299,7 +299,7 @@ export class PerspectivePrism {
     this.cMat.emissiveColor = l.col.scale(0.75);
     this.coreMat.emissiveColor = l.col;
     this.centerLight.diffuse = l.col;
-    this._animateCamTo(l.a, 11.5, 1.08);
+    this._animateCamTo(l.a + 2.3, 14, 1.0);
     this.audio?.playChime?.(330 + i * 44);
     this.onSelect?.(l.p.id);
   }

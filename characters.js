@@ -339,7 +339,7 @@ export class Character {
     });
     this.bubble = new T.Sprite(this.bubbleMat);
     this.bubbleY = (this.isChild ? 1.72 : 2.18) * this.scale + (this.isChild ? 0.35 : 0.12);
-    this.bubble.scale.set(0.95, 0.36, 1);
+    this.bubble.scale.set(0.7, 0.265, 1);
     this.bubble.position.y = this.bubbleY;
     this.bubble.renderOrder = 10;
     this.root.add(this.bubble);

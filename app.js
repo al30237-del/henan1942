@@ -123,7 +123,13 @@ function focusObject(obj) {
   const wp = new T.Vector3();
   obj.getWorldPosition(wp);
   const off = obj.userData.focusOffset || [4.2, 2.8, 5.0];
-  const camPos = wp.clone().add(new T.Vector3(off[0], off[1], off[2]));
+  let camPos = wp.clone().add(new T.Vector3(off[0], off[1], off[2]));
+  if (obj.userData.character) {
+    // 鏡頭移到人物正前方，看見臉部表情
+    const yaw = obj.rotation.y + 0.35;
+    const d = obj.userData.character.isChild ? 2.3 : 3.0;
+    camPos = wp.clone().add(new T.Vector3(Math.sin(yaw) * d, 1.7, Math.cos(yaw) * d));
+  }
   const target = wp.clone().add(new T.Vector3(0, obj.userData.character ? 1.3 : 1.0, 0));
   flyTo(camPos, target, 0.8);
 }

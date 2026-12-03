@@ -100,7 +100,7 @@ export class SELManager {
     const q = MOOD_METER.find((x) => x.key === m.q);
     echo.style.setProperty('--q', q.color);
     echo.innerHTML = `你選擇了「<strong>${m.w}</strong>」。${q.echo}${
-      q.key === 'red' || q.key === 'blue' ? ' <button class="link-btn" data-act="breathe">🫁 現在做一次</button>' : ''
+      q.key === 'red' || q.key === 'blue' ? ' <button class="link-btn" data-act="breathe">🌬️ 現在做一次</button>' : ''
     }`;
     echo.querySelector('[data-act="breathe"]')?.addEventListener('click', () => this.openBreathing());
   }
@@ -262,7 +262,7 @@ export class SELManager {
             return `<tr><td>${i + 1} ${c.title}</td><td>${m ? m.w : '—'}</td><td>${ch !== undefined ? 'ABC'[ch] : '—'}</td><td>${replies.length ? `${good}/${replies.length} 同理` : '—'}</td></tr>`;
           }).join('')}</tbody>
         </table>
-        <small>🫁 安定呼吸完成次數：${this.state.breaths || 0}　·　資料只保存在你的瀏覽器。</small>`;
+        <small>🌬️ 安定呼吸完成次數：${this.state.breaths || 0}　·　資料只保存在你的瀏覽器。</small>`;
     }
   }
 
